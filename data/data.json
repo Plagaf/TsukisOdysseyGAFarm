@@ -1,0 +1,513 @@
+{
+  "areas_efecto": {
+    "dona_1": [
+      [-1, 0],
+      [-1, 1],
+      [0, 1],
+      [1, 1],
+      [0, -1],
+      [1, -1],
+      [1, 0],
+      [-1, -1]
+    ],
+    "dona_2": [
+      [-1, 2],
+      [0, 2],
+      [1, 2],
+      [2, 2],
+
+      [2, 1],
+      [2, 0],
+
+      [-1, -1],
+      [0, -1],
+      [1, -1],
+      [2, -1],
+
+      [-1, 0],
+      [-1, 1]
+    ],
+    "dona_3": [
+      [-1, 3],
+      [0, 3],
+      [1, 3],
+      [2, 3],
+      [3, 3],
+
+      [3, 2],
+      [3, 1],
+      [3, 0],
+
+      [3, -1],
+      [2, -1],
+      [1, -1],
+      [0, -1],
+      [-1, -1],
+
+      [-1, 0],
+      [-1, 1],
+      [-1, 2]
+    ],
+    "linea_3": [
+      [-1, 0],
+      [-2, 0],
+      [-3, 0]
+    ],
+    "barra": [
+      [-2, -1],
+      [-2, 0],
+      [-2, 1],
+      [-2, 2],
+      [-1, -1],
+      [-1, 0],
+      [-1, 1],
+      [-1, 2]
+    ],
+    "laterales": [
+      [-2, 0],
+      [-2, 1],
+      [-2, 2],
+
+      [-1, -1],
+      [-1, 0],
+      [-1, 1],
+      [-1, 2],
+      [-1, 3],
+
+      [1, -1],
+      [1, 0],
+      [1, 1],
+      [1, 2],
+      [1, 3],
+
+      [2, 0],
+      [2, 1],
+      [2, 2]
+    ]
+  },
+  "semillas": {
+    "no_consumibles": [
+      {
+        "id": "s_zanahoria",
+        "clave": "sz",
+        "nombre": "Zanahoria",
+        "img": "assets/icons/120px-Carrot_(Crop)_-_Icon.webp",
+        "costo":0,
+        "consumible": false,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 120,
+          "rendimiento_base": 20,
+          "precio_venta": 1
+        },
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "rendimiento",
+          "bono_fresa": "tiempo_reduccion_fija"
+        }
+      },
+      {
+        "id": "s_papa",
+        "clave": "sp",
+        "nombre": "Papa",
+        "img": "assets/icons/Potato_-_Icon.png",
+        "consumible": false,
+        "costo":0,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 60,
+          "rendimiento_base": 11,
+          "precio_venta": 1
+        },
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "rendimiento",
+          "bono_fresa": "tiempo_reduccion_fija"
+        }
+      },
+      {
+        "id": "s_fresa",
+        "clave": "sf",
+        "nombre": "Fresa",
+        "img": "assets/icons/Strawberry_-_Icon.png",
+        "consumible": false,
+        "costo":0,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 120,
+          "rendimiento_base": 5,
+          "precio_venta": 2
+        },
+        "efectos": [
+          {
+            "tag": "bono_fresa",
+            "potencia": 30,
+            "alcance": "dona_1"
+          }
+        ],
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "rendimiento"
+        }
+      },
+      {
+        "id": "s_uva",
+        "clave": "su",
+        "nombre": "Uva",
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "img": "assets/icons/Grapes_-_Icon.webp",
+        "consumible": false,
+        "costo":0,
+        "stats": {
+          "tiempo_base": 120,
+          "rendimiento_base": 6,
+          "precio_venta": 4,
+          "es_recosichable": true
+        },
+        "efectos": [],
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "rendimiento",
+          "bono_fresa": "tiempo_reduccion_fija"
+        }
+      },
+      {
+        "id": "s_cebolla",
+        "clave": "so",
+        "nombre": "Cebolla",
+        "img": "assets/icons/Onion_-_Icon.webp",
+        "consumible": false,
+        "costo":0,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 180,
+          "rendimiento_base": 6,
+          "precio_venta": 3
+        },
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "tiempo",
+          "bono_fresa": "tiempo_reduccion_fija",
+          "presencia_maceta": "rendimiento_fijo"
+        }
+      },
+      {
+        "id": "s_rabano",
+        "clave": "st",
+        "nombre": "Rábano",
+        "img": "assets/icons/Turnip_-_Icon.png",
+        "consumible": false,
+        "costo":0,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 120,
+          "rendimiento_base": 22,
+          "rendimiento_min": 12,
+          "rendimiento_max": 32,
+          "precio_venta": 1
+        },
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "rendimiento"
+        }
+      },
+      {
+        "id": "s_gloamroot",
+        "clave": "sg",
+        "nombre": "Gloamroot",
+        "img": "assets/icons/Gloamroot_-_Icon.webp",
+        "consumible": false,
+        "costo":0,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 120,
+          "rendimiento_base": 5,
+          "precio_venta": 5
+        },
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "rendimiento",
+          "fertilizante": "rendimiento"
+        }
+      }
+    ],
+    "consumibles": [
+      {
+        "id": "c_sandia",
+        "clave": "sw",
+        "nombre": "Sandía",
+        "img": "assets/icons/Watermelon_-_Icon.webp",
+        "costo": 60,
+        "consumible": true,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 360,
+          "rendimiento_base": 1,
+          "precio_venta": 200,
+          "ocupa_espacio": true
+        },
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "tiempo",
+          "fertilizante": "tiempo",
+          "bono_fresa": "tiempo_reduccion_fija"
+        }
+      },
+      {
+        "id": "c_calabaza",
+        "clave": "sk",
+        "nombre": "Calabaza",
+        "img": "assets/icons/Pumpkin_-_Icon.webp",
+        "costo": 50,
+        "consumible": true,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tiempo_base": 120,
+          "rendimiento_base": 1,
+          "precio_venta": 100,
+          "ocupa_espacio": true
+        },
+        "efectos": [],
+        "reacciones": {
+          "agua": "tiempo",
+          "uv": "tiempo",
+          "fertilizante": "tiempo"
+        }
+      }
+    ]
+  },
+  "modificadores": {
+    "luces_uv": [
+      {
+        "id": "u_megagrow",
+        "clave": "mg",
+        "nombre": "Mega Grow",
+        "img": "assets/icons/MegaGrow.png",
+        "dimensiones": [1, 1],
+        "rotable": true,
+        "stats": {
+          "consumo": 0
+        },
+        "efectos": [
+          {
+            "tag": "uv",
+            "potencia": 0.25,
+            "alcance": "linea_3"
+          }
+        ]
+      },
+      {
+        "id": "u_gigagrow",
+        "clave": "gg",
+        "nombre": "Giga Grow",
+        "img": "assets/icons/GigaGrow.png",
+        "dimensiones": [2, 1],
+        "rotable": true,
+        "stats": {
+          "consumo": 0
+        },
+        "efectos": [
+          {
+            "tag": "uv",
+            "potencia": 0.25,
+            "alcance": "barra"
+          }
+        ]
+      }
+    ],
+    "fertilizantes": [
+      {
+        "id": "f_toro",
+        "clave": "fb",
+        "nombre": "Fert. Toro",
+        "img": "assets/icons/BullFert.png",
+        "dimensiones": [2, 2],
+        "rotable": false,
+        "costo": 750,
+        "stats": {
+          "duracion": 1440
+        },
+        "efectos": [
+          {
+            "tag": "fertilizante",
+            "potencia": 0.5,
+            "alcance": "dona_2"
+          }
+        ]
+      },
+      {
+        "id": "f_elefante",
+        "clave": "fe",
+        "nombre": "Fert. Elefante",
+        "img": "assets/icons/Elephantfertiliser.webp",
+        "costo": 2250,
+        "dimensiones": [3, 3],
+        "rotable": false,
+        "stats": {
+          "duracion": 1440
+        },
+        "efectos": [
+          {
+            "tag": "fertilizante",
+            "potencia": 0.5,
+            "alcance": "dona_3"
+          }
+        ]
+      },
+      {
+        "id": "f_cabra",
+        "clave": "fg",
+        "nombre": "Fert. Cabra",
+        "img": "assets/icons/GoatFert.png",
+        "costo": 250,
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "duracion": 1440
+        },
+        "efectos": [
+          {
+            "tag": "fertilizante",
+            "potencia": 0.5,
+            "alcance": "dona_1"
+          }
+        ]
+      }
+    ],
+    "aspersores": [
+      {
+        "id": "asp_normal",
+        "clave": "sr",
+        "nombre": "Aspersor",
+        "img": "assets/icons/Sprinkler.png",
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {},
+        "efectos": [
+          {
+            "tag": "agua",
+            "potencia": 0.25,
+            "alcance": "dona_1"
+          }
+        ]
+      },
+      {
+        "id": "asp_linea",
+        "clave": "sl",
+        "nombre": "Asp. Línea",
+        "img": "assets/icons/LaneSprinkler.png",
+        "dimensiones": [3, 1],
+        "rotable": true,
+        "stats": {},
+        "efectos": [
+          {
+            "tag": "agua",
+            "potencia": 0.25,
+            "alcance": "laterales"
+          }
+        ]
+      }
+    ]
+  },
+  "treboles": {
+    "tipos": [
+      {
+        "id": "t_4hojas",
+        "clave": "c1",
+        "nombre": "Trébol 4 Hojas",
+        "img": "assets/icons/clover4.webp",
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tasa_mutacion": 0.01
+        },
+        "efectos": [
+          {
+            "parametro": "tiempo",
+            "operacion": "aumentar_porcentaje",
+            "valor": 0.1,
+            "alcance": "vecinos_adyacentes",
+            "filtro_objetivo": "plantas"
+          }
+        ]
+      },
+      {
+        "id": "t_16hojas",
+        "clave": "c2",
+        "nombre": "Trébol 16 Hojas",
+        "img": "assets/icons/clover16.webp",
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tasa_mutacion": 0.05
+        },
+        "efectos": [
+          {
+            "parametro": "tiempo",
+            "operacion": "aumentar_porcentaje",
+            "valor": 0.2,
+            "alcance": "vecinos_adyacentes",
+            "filtro_objetivo": "plantas"
+          }
+        ]
+      },
+      {
+        "id": "t_64hojas",
+        "clave": "c3",
+        "nombre": "Trébol 64 Hojas",
+        "img": "assets/icons/clover64.webp",
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "tasa_mutacion": 0.15
+        },
+        "efectos": [
+          {
+            "parametro": "tiempo",
+            "operacion": "aumentar_porcentaje",
+            "valor": 0.4,
+            "alcance": "vecinos_adyacentes",
+            "filtro_objetivo": "plantas"
+          }
+        ]
+      }
+    ]
+  },
+  "macetas": {
+    "tipos": [
+      {
+        "id": "m_seto",
+        "clave": "gp",
+        "nombre": "Seto / Límite",
+        "img": "assets/icons/hedge.png",
+        "dimensiones": [1, 1],
+        "rotable": false,
+        "stats": {
+          "es_bloqueo": true
+        },
+        "efectos": [
+          {
+            "tag": "presencia_maceta",
+            "potencia": 1,
+            "alcance": "dona_1"
+          }
+        ]
+      }
+    ]
+  }
+}

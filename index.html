@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimizador de Granja - Tsuki Odyssey</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="layout-container">
+        <aside class="panel tools-panel">
+            <h2>Elementos</h2>
+
+            <div class="category">
+                <h3>1. Semillas</h3>
+                <div class="sub-category">
+                    <span>No consumibles</span>
+                    <div class="list-items" id="container-seeds-nc"></div>
+                </div>
+                <div class="sub-category">
+                    <span>Consumibles</span>
+                    <div class="list-items" id="container-seeds-c"></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h3>2. Modificadores</h3>
+                <div class="sub-category">
+                    <span>Aspersores</span>
+                    <div class="list-items" id="container-mods-agua"></div>
+                </div>
+                <div class="sub-category">
+                    <span>Luces UV</span>
+                    <div class="list-items" id="container-mods-uv"></div>
+                </div>
+                <div class="sub-category">
+                    <span>Fertilizantes</span>
+                    <div class="list-items" id="container-mods-fert"></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h3>3. Tréboles</h3>
+                <div class="list-items" id="container-clovers"></div>
+            </div>
+
+            <div class="category">
+                <h3>4. Macetas</h3>
+                <div class="list-items" id="container-pots"></div>
+            </div>
+        </aside>
+
+
+
+
+        <main class="workspace">
+            <div class="toolbar">
+                <button class="action-btn active">Seleccionar</button>
+                <button class="action-btn">Rotar</button>
+                <button class="action-btn">Borrar</button>
+            </div>
+
+            <div class="farm-canvas">
+                <div id="farm-grid">
+                </div>
+            </div>
+        </main>
+
+        <aside class="panel data-panel">
+            <h2>Estadísticas</h2>
+            <div class="stats-box">
+                <div class="stat-row"><span>Utilidad neta:</span> <span class="val" id="stat-utilidad">0</span></div>
+                <div class="stat-row"><span>UPH:</span> <span class="val" id="stat-uph">0</span></div>
+                <div class="stat-row"><span>Total:</span> <span class="val" id="stat-total">0</span></div>
+                <div class="stat-row"><span>SR:</span> <span class="val" id="stat-sr">0</span></div>
+                <hr>
+                <div class="stat-row"><span>Plantas:</span> <span class="val" id="stat-plantas">0</span></div>
+                <div class="stat-row"><span>Flores:</span> <span class="val" id="stat-flores">0</span></div>
+                <div class="stat-row"><span>Luces UV:</span> <span class="val" id="stat-uv">0</span></div>
+                <div class="stat-row"><span>Sprinklers:</span> <span class="val" id="stat-agua">0</span></div>
+                <div class="stat-row"><span>Ferts:</span> <span class="val" id="stat-fert">0</span></div>
+                <div class="stat-row"><span>Mods:</span> <span class="val" id="stat-mods">0</span></div>
+                <hr>
+                <div class="stat-row"><span>MCM:</span> <span class="val" id="stat-mcm">0</span></div>
+                <div class="stat-row"><span>MCD:</span> <span class="val" id="stat-mcd">0</span></div>
+            </div>
+
+            <h2>Datos</h2>
+            <div class="io-section">
+                <label>Código de mapa (Matriz JSON):</label>
+                <textarea id="map-input" rows="6" placeholder='[["sz", 0], [0, "sf"]]'>
+[
+  ["000","000", "szx", "000", "000", "000"],
+  ["000","000", "000", "000", "000", "000"],
+  ["000","000", "000", "000", "000", "000"],
+  ["000","000", "000", "000", "000", "000"],
+  ["000","000", "000", "000", "000", "000"],
+  ["000","000", "000", "000", "000", "000"]
+]
+
+</textarea>
+                <button id="btn-load-map" class="action-btn" style="width:100%; margin-top:5px;">
+                    Cargar Mapa Visual
+                </button>
+                <button id="btn-generar" class="action-btn">Generar Mapa Aleatorio</button>
+                <button id="btn-generar-ga" class="action-btn">Generar GA</button>
+                <div id="ga-progress-container" style="display: none; margin-top: 10px;">
+                    <span>Generación: <span id="ga-gen">0</span> / <span id="ga-total">0</span></span>
+                    <span> | Mejor UPH: $<span id="ga-uph">0.00</span></span>
+                    <progress id="ga-bar" value="0" max="100" style="width: 100%;"></progress>
+                </div>
+
+
+            </div>
+            <div class="io-section">
+                <label>Detalle de ejecución:</label>
+                <textarea rows="4" placeholder="Logs del optimizador..."></textarea>
+            </div>
+        </aside>
+    </div>
+
+    <script src="js/genetics.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
