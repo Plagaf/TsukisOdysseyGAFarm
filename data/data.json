@@ -242,7 +242,16 @@
           "uv": "rendimiento",
           "fertilizante": "rendimiento"
         }
-      }
+      }, {
+    "id": "00",
+    "nombre": "Espacio Vacío",
+    "tipo": "decorativo",
+    "dimensiones": [1, 1],
+    "rotable": false,
+    "stats": { "consumo": 0, "yield": 0 },
+    "costo": 0,
+    "imagen": "" 
+}
     ],
     "consumibles": [
       {
@@ -340,7 +349,8 @@
         "rotable": false,
         "costo": 750,
         "stats": {
-          "duracion": 1440
+          "duracion": 1440,
+          "consumo": 1
         },
         "efectos": [
           {
@@ -359,7 +369,8 @@
         "dimensiones": [3, 3],
         "rotable": false,
         "stats": {
-          "duracion": 1440
+          "duracion": 1440,
+          "consumo": 1
         },
         "efectos": [
           {
@@ -378,7 +389,8 @@
         "dimensiones": [1, 1],
         "rotable": false,
         "stats": {
-          "duracion": 1440
+          "duracion": 1440,
+          "consumo": 1
         },
         "efectos": [
           {
@@ -510,4 +522,5 @@
       }
     ]
   }
+  
 }

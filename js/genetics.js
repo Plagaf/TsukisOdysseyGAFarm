@@ -188,36 +188,17 @@ class AlgoritmoGenetico {
     constructor(filas, columnas, inventario, config = {}) {
         this.filas = filas;
         this.columnas = columnas;
-        
-        // 1. Clonar el inventario para no modificar la referencia original de la UI
         this.inventario = { ...inventario };
 
         let totalItems = 0;
-        let itemsConCosto = 0;
         const totalCeldas = filas * columnas;
 
-        // 2. Contabilizar elementos reales y detectar los que tienen costo
-        for (const [clave, cant] of Object.entries(this.inventario)) {
+        for (const cant of Object.values(this.inventario)) {
             totalItems += cant;
-            
-            let itemBase = itemLookup[clave];
-            if (itemBase && itemBase.stats && itemBase.stats.consumo > 0) {
-                itemsConCosto += cant;
-            }
         }
 
-        // 3. Calcular e inyectar genes vacíos en el inventario
-        if (itemsConCosto > 0) {
-            //const genesVacios = Math.min(itemsConCosto, totalCeldas);
-            const genesVacios = totalCeldas*3;
-            this.inventario["000"] = genesVacios;
-            totalItems += genesVacios; // Se suma al total para balancear la complejidad
-        }
-
-        // 4. Determinar el factor de complejidad (relación items vs celdas)
         const factorComplejidad = Math.min(totalItems / totalCeldas, 2.5); 
 
-        // 5. Escalar parámetros
         this.tamanoPoblacion = config.tamanoPoblacion || Math.floor(150 + (200 * factorComplejidad)); 
         this.generaciones = config.generaciones || Math.floor(300 + (300 * factorComplejidad));
         this.limiteEstancamiento = config.limiteEstancamiento || Math.floor(50 + (200 * factorComplejidad));
@@ -225,8 +206,6 @@ class AlgoritmoGenetico {
         this.tasaMutacion = config.tasaMutacion || 0.10;
         this.elitismo = config.elitismo || 0.20;
         this.poblacion = [];
-
-        console.log(`⚙️ Configuración Dinámica: Población ${this.tamanoPoblacion} | Max Gen ${this.generaciones} | Límite Estancamiento ${this.limiteEstancamiento}`);
     }
 
     obtenerCeldasLibresOrdenadas(mapa) {
@@ -259,35 +238,23 @@ class AlgoritmoGenetico {
             let mapa = Array.from({ length: this.filas }, () => Array(this.columnas).fill("000"));
             let bolsa = [];
 
-            // 1. Llenar la bolsa con TODO el inventario (ahora incluye los "000")
             for (const [clave, cant] of Object.entries(this.inventario)) {
                 for (let j = 0; j < cant; j++) bolsa.push(clave);
             }
 
-            // Mezclar la bolsa para que los "000" compitan aleatoriamente contra los fertilizantes
             bolsa.sort(() => Math.random() - 0.5);
 
-            // 2. Obtener celdas libres
             let celdasLibres = this.obtenerCeldasLibresOrdenadas(mapa);
 
-            // 3. Rellenar el mapa
             for (let pos of celdasLibres) {
                 if (bolsa.length === 0) break;
-                if (mapa[pos.r][pos.c] !== "000") continue; // Saltar si ya fue ocupada por un objeto múltiple
+                if (mapa[pos.r][pos.c] !== "000") continue;
 
                 for (let j = 0; j < bolsa.length; j++) {
                     let claveInv = bolsa[j];
-
-                    // INTERCEPCIÓN DEL GEN VACÍO
-                    if (claveInv === "000") {
-                        bolsa.splice(j, 1); // Consumimos el "000" de la bolsa
-                        break; // Dejamos la celda libre y pasamos a la siguiente coordenada
-                    }
-
                     let item = itemLookup[claveInv];
                     if (!item) continue;
 
-                    // Determinar rotación
                     let orientacion = 'x';
                     if (item.rotable) {
                         const direcciones = ['n', 'e', 's', 'w'];
@@ -301,7 +268,6 @@ class AlgoritmoGenetico {
                     const alto = itemUsar.dimensiones ? itemUsar.dimensiones[1] : 1;
                     const ancho = itemUsar.dimensiones ? itemUsar.dimensiones[0] : 1;
 
-                    // Validar límites y colisiones
                     if (pos.r + alto <= this.filas && pos.c + ancho <= this.columnas) {
                         let espacioLibre = true;
                         for (let dr = 0; dr < alto; dr++) {
@@ -310,15 +276,14 @@ class AlgoritmoGenetico {
                             }
                         }
 
-                        // Colocar en el mapa
                         if (espacioLibre) {
                             for (let dr = 0; dr < alto; dr++) {
                                 for (let dc = 0; dc < ancho; dc++) {
                                     mapa[pos.r + dr][pos.c + dc] = (dr === 0 && dc === 0) ? claveUsar : claveUsar.substring(0, 2) + "0";
                                 }
                             }
-                            bolsa.splice(j, 1); // Consumimos el objeto real de la bolsa
-                            break; // Pasar a la siguiente celda libre
+                            bolsa.splice(j, 1);
+                            break; 
                         }
                     }
                 }
@@ -342,13 +307,11 @@ class AlgoritmoGenetico {
         let hijo = Array.from({ length: this.filas }, () => Array(this.columnas).fill("000"));
         let inventarioPendiente = { ...this.inventario };
 
-        // 1. Decidir tipo de corte: 0 = horizontal, 1 = vertical
         const corteVertical = Math.random() > 0.5;
         const lineaCorte = corteVertical
             ? Math.floor(Math.random() * (this.columnas - 2)) + 1
             : Math.floor(Math.random() * (this.filas - 2)) + 1;
 
-        // Función auxiliar para heredar objetos respetando el lado del corte
         const intentarHeredar = (mapaPadre, r, c, clave, esLadoA) => {
             let baseKey = clave.substring(0, clave.length - 1);
             let invKey = inventarioPendiente[baseKey + 'x'] !== undefined ? baseKey + 'x' :
@@ -362,16 +325,14 @@ class AlgoritmoGenetico {
             const alto = item.dimensiones ? item.dimensiones[1] : 1;
             const ancho = item.dimensiones ? item.dimensiones[0] : 1;
 
-            // Validar que el objeto completo no cruce la línea hacia el lado prohibido
             if (corteVertical) {
-                if (esLadoA && c + ancho - 1 >= lineaCorte) return; // Lado izquierdo no debe cruzar a la derecha
-                if (!esLadoA && c < lineaCorte) return;             // Lado derecho no debe cruzar a la izquierda
+                if (esLadoA && c + ancho - 1 >= lineaCorte) return; 
+                if (!esLadoA && c < lineaCorte) return;             
             } else {
-                if (esLadoA && r + alto - 1 >= lineaCorte) return;  // Arriba no debe cruzar hacia abajo
-                if (!esLadoA && r < lineaCorte) return;             // Abajo no debe cruzar hacia arriba
+                if (esLadoA && r + alto - 1 >= lineaCorte) return;  
+                if (!esLadoA && r < lineaCorte) return;             
             }
 
-            // Plasmar en el hijo y descontar del inventario
             let libre = true;
             for (let i = 0; i < alto; i++) {
                 for (let j = 0; j < ancho; j++) {
@@ -389,7 +350,6 @@ class AlgoritmoGenetico {
             }
         };
 
-        // 2. Heredar Padre A (Lado Izquierdo o Superior)
         for (let r = 0; r < this.filas; r++) {
             for (let c = 0; c < this.columnas; c++) {
                 let clave = padreA[r][c];
@@ -399,7 +359,6 @@ class AlgoritmoGenetico {
             }
         }
 
-        // 3. Heredar Padre B (Lado Derecho o Inferior)
         for (let r = 0; r < this.filas; r++) {
             for (let c = 0; c < this.columnas; c++) {
                 let clave = padreB[r][c];
@@ -409,7 +368,6 @@ class AlgoritmoGenetico {
             }
         }
 
-        // 4. Crear bolsa con el resto del inventario (incluyendo los "000" heredados matemáticamente)
         let bolsa = [];
         for (const [clave, cant] of Object.entries(inventarioPendiente)) {
             if (cant > 0) {
@@ -427,13 +385,6 @@ class AlgoritmoGenetico {
 
             for (let i = 0; i < bolsa.length; i++) {
                 let claveInv = bolsa[i];
-
-                // INTERCEPCIÓN DEL GEN VACÍO
-                if (claveInv === "000") {
-                    bolsa.splice(i, 1);
-                    break; // Se consume el vacío y se pasa a la siguiente celda libre
-                }
-
                 let item = itemLookup[claveInv];
                 if (!item) continue;
 
@@ -478,7 +429,6 @@ class AlgoritmoGenetico {
         let hijo = mapa.map(fila => [...fila]);
         let raices = [];
 
-        // 1. Identificar todos los objetos en el mapa
         for (let r = 0; r < this.filas; r++) {
             for (let c = 0; c < this.columnas; c++) {
                 let clave = hijo[r][c];
@@ -490,36 +440,24 @@ class AlgoritmoGenetico {
 
         if (raices.length === 0) return hijo;
 
-        // 2. EFECTO TORNADO: Destruir 1 o 2 objetos al azar
-        let fertilizantes = raices.filter(r => {
-    const item = itemLookup[r.clave];
-    return item && item.stats && item.stats.consumo > 0;
-});
+        raices.sort(() => Math.random() - 0.5);
+        let cantidadBorrar = Math.floor(Math.random() * 2) + 1;
 
-// 3. Calcular límite dinámico
-let limite = fertilizantes.length + 5;
-//let cantidadBorrar = Math.floor(Math.random() * limite) + 1;
-let cantidadBorrar = limite;
+        for (let i = 0; i < Math.min(cantidadBorrar, raices.length); i++) {
+            let obj = raices[i];
+            let itemBase = itemLookup[obj.clave];
+            if (!itemBase) continue;
 
-// 4. Mezclar y aplicar borrado
-raices.sort(() => Math.random() - 0.5);
-
-for (let i = 0; i < Math.min(cantidadBorrar, raices.length); i++) {
-    let obj = raices[i];
-    let itemBase = itemLookup[obj.clave];
-    if (!itemBase) continue;
-
-    const alto = itemBase.dimensiones ? itemBase.dimensiones[1] : 1;
-    const ancho = itemBase.dimensiones ? itemBase.dimensiones[0] : 1;
-    
-    // Borrar el objeto y sus sombras
-    for (let dr = 0; dr < alto; dr++) {
-        for (let dc = 0; dc < ancho; dc++) {
-            hijo[obj.r + dr][obj.c + dc] = "000";
+            const alto = itemBase.dimensiones ? itemBase.dimensiones[1] : 1;
+            const ancho = itemBase.dimensiones ? itemBase.dimensiones[0] : 1;
+            
+            for (let dr = 0; dr < alto; dr++) {
+                for (let dc = 0; dc < ancho; dc++) {
+                    hijo[obj.r + dr][obj.c + dc] = "000";
+                }
+            }
         }
-    }
-}
-        // 3. Calcular inventario restante real en la bolsa (incluye los "000" intactos)
+
         let inventarioPendiente = { ...this.inventario };
         for (let r = 0; r < this.filas; r++) {
             for (let c = 0; c < this.columnas; c++) {
@@ -533,7 +471,6 @@ for (let i = 0; i < Math.min(cantidadBorrar, raices.length); i++) {
             }
         }
         
-        // Crear la bolsa plana
         let bolsa = [];
         for (const [clave, cant] of Object.entries(inventarioPendiente)) {
             if (cant > 0) {
@@ -543,33 +480,11 @@ for (let i = 0; i < Math.min(cantidadBorrar, raices.length); i++) {
 
         if (bolsa.length === 0) return hijo;
 
-        // 4. Seleccionar un elemento de la bolsa (Swap In)
         let claveElegida = bolsa[Math.floor(Math.random() * bolsa.length)];
-        
-        // INTERCEPCIÓN DEL GEN VACÍO
-        if (claveElegida === "000") {
-             return hijo; 
-        }
-
         let item = itemLookup[claveElegida];
         if (!item) return hijo;
 
-        // 5. Rellenar con el elemento real en una celda libre
-        let celdasLibres = [];
-        for (let r = 0; r < this.filas; r++) {
-            for (let c = 0; c < this.columnas; c++) {
-                if (hijo[r][c] === "000") celdasLibres.push({r, c});
-            }
-        }
-        
-        const centroR = this.filas / 2;
-        const centroC = this.columnas / 2;
-
-        celdasLibres.sort((a, b) => {
-            const distA = Math.abs(a.r - centroR) + Math.abs(a.c - centroC);
-            const distB = Math.abs(b.r - centroR) + Math.abs(b.c - centroC);
-            return (distA - distB) + (Math.random() * 2 - 1); 
-        });
+        let celdasLibres = this.obtenerCeldasLibresOrdenadas(hijo);
 
         for (let pos of celdasLibres) {
             if (hijo[pos.r][pos.c] !== "000") continue;
@@ -679,8 +594,29 @@ for (let i = 0; i < Math.min(cantidadBorrar, raices.length); i++) {
 
 
 
+
+
     ////////////////////////////////////////////////////
 
+
+    rellenarConPrioridad(mapa, celdasLibres, bolsa) {
+    for (let pos of celdasLibres) {
+        if (bolsa.length === 0) break;
+        if (mapa[pos.r][pos.c] !== "000") continue;
+
+        for (let j = 0; j < bolsa.length; j++) {
+            let claveInv = bolsa[j];
+            let item = itemLookup[claveInv];
+            if (!item) continue;
+
+            // Determinar rotación y dimensiones... (manten tu lógica actual)
+            // Si el objeto cabe y se coloca:
+            // mapa[r][c] = claveUsar;
+            // bolsa.splice(j, 1);
+            // break;
+        }
+        }
+    }
 
     async ejecutarAsync(onProgress) {
         this.inicializar();

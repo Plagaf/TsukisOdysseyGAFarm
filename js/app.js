@@ -7,15 +7,15 @@ let farmDataMap = [];
 let debugSnapshot = {};
 
 const inventarioDebug = {
-    "sz": 0, // zanahorias
-    "so": 20, // cebollas
-    "sp": 20, // papa
-    "sf": 20, // fresas
-    "su": 20, // uvas
+    "sz": 1, // zanahorias
+    "so": 0, // cebollas
+    "sp": 0, // papa
+    "sf": 0, // fresas
+    "su": 0, // uvas
     "sw": 0, // Sandías
-    "st": 20, // Sandías
-    "sr": 10,  // Aspersores
-    "fg": 30   // Fertilizantes
+    "st": 0, // Sandías
+    "sr": 0,  // Aspersores
+    "fg": 50   // Fertilizantes
 };
 
 const EMOJI_MAP = {
