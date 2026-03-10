@@ -7,17 +7,33 @@ let farmDataMap = [];
 let debugSnapshot = {};
 let evolutionChart = null;
 
+// const inventarioDebug = {
+//     "sz": 0, // zanahorias
+//     "so": 0, // cebollas
+//     "sp": 0, // papa
+//     "sf": 0, // fresas
+//     "su": 0, // uvas
+//     "sw": 10, // Sandías
+//     "st": 0, // Sandías
+//     "sr": 0,  // Aspersores
+//     "fg": 10   // Fertilizantes
+// };
+
+let lvl_actual = 25;
+
 const inventarioDebug = {
-    "sz": 20, // zanahorias
-    "so": 20, // cebollas
-    "sp": 20, // papa
-    "sf": 20, // fresas
-    "su": 20, // uvas
+    "sz": 50, // zanahorias
+    "so": lvl_actual, // cebollas
+    "sp": lvl_actual, // papa
+    "sf": lvl_actual, // fresas
+    "su": lvl_actual, // uvas
     "sw": 0, // Sandías
-    "st": 0, // Sandías
-    "sr": 10,  // Aspersores
-    "fg": 10   // Fertilizantes
+    "st": 0, // Rabano
+    "sr": 7,  // Aspersores
+    "mg": 17,  // MG
+    "fg": 50   // Fertilizantes
 };
+
 
 const EMOJI_MAP = {
     "agua": "💧",
@@ -669,7 +685,8 @@ function calculateFitnessV1(matrix) {
                                 const key = `${tr},${tc}`;
                                 if (!tagsEnCelda[key]) tagsEnCelda[key] = {};
                                 //tagsEnCelda[key][efo.tag] = parseFloat(efo.potencia);
-                                tagsEnCelda[key][efo.tag] = (tagsEnCelda[key][efo.tag] || 0) + parseFloat(efo.potencia);
+                                //tagsEnCelda[key][efo.tag] = (tagsEnCelda[key][efo.tag] || 0) + parseFloat(efo.potencia);
+                                tagsEnCelda[key][efo.tag] = Math.max((tagsEnCelda[key][efo.tag] || 0), parseFloat(efo.potencia));
                             }
                         });
                     }

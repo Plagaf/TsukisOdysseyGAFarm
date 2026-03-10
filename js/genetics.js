@@ -198,7 +198,7 @@ class AlgoritmoGenetico {
             totalItems += cant;
         }
 
-        const factorComplejidad = Math.min(totalItems / totalCeldas, 2.5); 
+        const factorComplejidad = Math.min(totalItems / totalCeldas, 10); 
 
         this.tamanoPoblacion = config.tamanoPoblacion || Math.floor(150 + (200 * factorComplejidad)); 
         this.generaciones = config.generaciones || Math.floor(300 + (300 * factorComplejidad));
@@ -488,36 +488,43 @@ class AlgoritmoGenetico {
     }
 
     mutar(mapa) {
-        let hijo = mapa.map(fila => [...fila]);
+    let hijo = mapa.map(fila => [...fila]);
+    
+    // Definimos cuántas micro-mutaciones haremos en este ciclo (1 a 3)
+    const intensidad = Math.floor(Math.random() * 10) + 1;
+
+    for (let i = 0; i < intensidad; i++) {
         let inventarioPendiente = { ...this.inventario };
         let objetosEnMapa = [];
 
+        // 1. Escaneo del estado actual del mapa para esta micro-mutación
         for (let r = 0; r < this.filas; r++) {
             for (let c = 0; c < this.columnas; c++) {
                 let clave = hijo[r][c];
                 if (clave !== "000" && !clave.endsWith('0')) {
                     let baseKey = clave.substring(0, clave.length - 1);
                     let invKey = inventarioPendiente[baseKey + 'x'] !== undefined ? baseKey + 'x' : 
-                                (inventarioPendiente[baseKey + 'n'] !== undefined ? baseKey + 'n' : 
-                                (inventarioPendiente[clave] !== undefined ? clave : null));
+                                 (inventarioPendiente[baseKey + 'n'] !== undefined ? baseKey + 'n' : 
+                                 (inventarioPendiente[clave] !== undefined ? clave : null));
                     
                     if (invKey && inventarioPendiente[invKey] > 0) inventarioPendiente[invKey]--;
                     
                     let item = itemLookup[clave];
-                    let esCosto = item && ((item.stats && item.stats.consumo > 0) || item.costo > 0);
+                    let esCosto = item && item.reacciones === undefined && ((item.stats && item.stats.consumo > 0) || item.costo > 0);
                     objetosEnMapa.push({ r, c, clave, esCosto });
                 }
             }
         }
 
-        if (objetosEnMapa.length === 0) return hijo;
+        if (objetosEnMapa.length === 0) break;
 
+        // 2. Clasificar qué podemos agregar (pendientes) o quitar (en mapa)
         let pendientesCosto = [];
         for (const [clave, cant] of Object.entries(inventarioPendiente)) {
             if (cant > 0 && clave !== "000") {
                 let item = itemLookup[clave];
-                if (item && ((item.stats && item.stats.consumo > 0) || item.costo > 0)) {
-                    for (let i = 0; i < cant; i++) pendientesCosto.push(clave);
+                if (item && item.reacciones === undefined && ((item.stats && item.stats.consumo > 0) || item.costo > 0)) {
+                    for (let n = 0; n < cant; n++) pendientesCosto.push(clave);
                 }
             }
         }
@@ -525,8 +532,10 @@ class AlgoritmoGenetico {
         let costososEnMapa = objetosEnMapa.filter(obj => obj.esCosto);
         let accion = Math.random();
 
-        // Control de validación de acciones
+        // 3. Selección de acción (Probabilidades ajustadas para ser más dinámicas)
+        // Si no hay nada que poner pero salió "Inserción", forzamos a "Swap"
         if (pendientesCosto.length === 0 && accion >= 0.5 && accion < 0.75) accion = 0.25; 
+        // Si no hay nada que quitar pero salió "Eliminación", forzamos a "Swap"
         if (costososEnMapa.length === 0 && accion >= 0.75) accion = 0.25; 
 
         if (accion < 0.50) {
@@ -535,17 +544,18 @@ class AlgoritmoGenetico {
             this.borrarObjetoDeMapa(hijo, objBorrar);
             this.insertarEnMapa(hijo, objBorrar.clave);
         } else if (accion < 0.75) {
-            // INSERCIÓN: +1 Fertilizante
+            // INSERCIÓN: +1 Fertilizante/Modificador con costo
             let claveElegida = pendientesCosto[Math.floor(Math.random() * pendientesCosto.length)];
             this.insertarEnMapa(hijo, claveElegida);
         } else {
-            // ELIMINACIÓN: -1 Fertilizante
+            // ELIMINACIÓN: -1 Fertilizante/Modificador con costo
             let objBorrar = costososEnMapa[Math.floor(Math.random() * costososEnMapa.length)];
             this.borrarObjetoDeMapa(hijo, objBorrar);
         }
-
-        return hijo;
     }
+
+    return hijo;
+}
 
     borrarObjetoDeMapa(mapa, obj) {
         let itemBase = itemLookup[obj.clave];
@@ -722,7 +732,7 @@ class AlgoritmoGenetico {
 
             // Calentamiento: Si se estanca 15 generaciones, la mutación sube escalonadamente
             if (estancamientoMutacion >= 15) {
-                tasaMutacionActual = Math.min(0.60, tasaMutacionActual + 0.10);
+                tasaMutacionActual = Math.min(0.80, tasaMutacionActual + 0.10);
                 estancamientoMutacion = 0; 
             }
 
@@ -732,8 +742,10 @@ class AlgoritmoGenetico {
                 for (let c = 0; c < this.columnas; c++) {
                     let clave = mejorGlobal.mapa[r][c];
                     if (clave !== "000" && !clave.endsWith('0')) {
-                        let item = itemLookup[clave];
-                        if (item && ((item.stats && item.stats.consumo > 0) || item.costo > 0)) {
+                        //let item = itemLookup[clave];
+                        let baseKey = clave.substring(0, clave.length - 1);
+                        let item = itemLookup[baseKey] || itemLookup[clave];
+                        if (item && item.reacciones === undefined && ((item.stats && item.stats.consumo > 0) || item.costo > 0)) {
                             cantidadModsElite++;
                         }
                     }
