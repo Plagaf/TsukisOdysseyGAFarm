@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Optimizador de Granja - Tsuki Odyssey</title>
     <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -111,6 +112,8 @@
                     <span> | Mejor UPH: $<span id="ga-uph">0.00</span></span>
                     <progress id="ga-bar" value="0" max="100" style="width: 100%;"></progress>
                 </div>
+                <div id="ga-message" style="color: #d9534f; font-weight: bold; margin-top: 10px;"></div>
+                <canvas id="evolutionChart" style="max-height: 250px; margin-top: 15px;"></canvas>
 
 
             </div>

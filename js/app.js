@@ -5,17 +5,18 @@ let farmMatrix = [];    // La matriz lógica actual (11x11 por defecto)
 const GRID_SIZE = 7;   // Tamaño estándar de Tsuki (ajustable)
 let farmDataMap = [];
 let debugSnapshot = {};
+let evolutionChart = null;
 
 const inventarioDebug = {
-    "sz": 1, // zanahorias
-    "so": 0, // cebollas
-    "sp": 0, // papa
-    "sf": 0, // fresas
-    "su": 0, // uvas
+    "sz": 20, // zanahorias
+    "so": 20, // cebollas
+    "sp": 20, // papa
+    "sf": 20, // fresas
+    "su": 20, // uvas
     "sw": 0, // Sandías
     "st": 0, // Sandías
-    "sr": 0,  // Aspersores
-    "fg": 50   // Fertilizantes
+    "sr": 10,  // Aspersores
+    "fg": 10   // Fertilizantes
 };
 
 const EMOJI_MAP = {
@@ -786,7 +787,7 @@ function actualizarEstadisticas() {
     };
 
     // 2. Mostrar en consola para depuración rápida
-    console.log(`[Fitness V1] Utilidad Base calculada: $${utilidadBase}`);
+    //console.log(`[Fitness V1] Utilidad Base calculada: $${utilidadBase}`);
 
     farmMatrix.forEach(row => {
         row.forEach(clave => {
@@ -868,44 +869,66 @@ document.getElementById('btn-generar').addEventListener('click', () => {
 
 
 document.getElementById('btn-generar-ga').addEventListener('click', async () => {
-const btn = document.getElementById('btn-generar');
+    const btn = document.getElementById('btn-generar');
+    const btnGa = document.getElementById('btn-generar-ga');
     const container = document.getElementById('ga-progress-container');
     const genText = document.getElementById('ga-gen');
     const totalText = document.getElementById('ga-total');
     const uphText = document.getElementById('ga-uph');
     const bar = document.getElementById('ga-bar');
+    const msgCont = document.getElementById('ga-message');
 
-    // Construir inventarioDinamico... (mantén tu código actual para leer inputs)
     const inventarioDinamico = obtenerInventarioDinamico();
-
-    const totalGeneraciones = 1500;
     const ga = new AlgoritmoGenetico(10, 10, inventarioDinamico, {
-       // tamanoPoblacion: 500,
-       // generaciones: totalGeneraciones,
-        tasaMutacion: 50.00,
-       // elitismo: 0.10
+        tasaMutacion: 0.15
     });
 
-    // Preparar UI
     btn.disabled = true;
+    btnGa.disabled = true;
     container.style.display = 'block';
-    //totalText.textContent = totalGeneraciones;
     totalText.textContent = ga.generaciones;
+    msgCont.textContent = ""; 
 
-    // Ejecutar con callback para actualizar la UI
-    const mejorResultado = await ga.ejecutarAsync((genActual, totalGen, mejorParcial) => {
-        genText.textContent = genActual;
-        uphText.textContent = mejorParcial.fitness.toFixed(2);
-        bar.value = (genActual / totalGen) * 100;
+    // Destruir gráfica anterior si existe
+    if (evolutionChart) evolutionChart.destroy();
+    
+    const ctx = document.getElementById('evolutionChart').getContext('2d');
+    evolutionChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'Mejor UPH', data: [], borderColor: '#4CAF50', tension: 0.1, pointRadius: 0 }] },
+        options: { animation: false, responsive: true } 
+    });
 
-        // Opcional: Renderizar el mapa parcial en tiempo real (puede afectar el rendimiento)
-        farmMatrix = mejorParcial.mapa;
+    const resultado = await ga.ejecutarAsync((gen, total, mejor, historial, tasaMutacion, modsUsados) => {
+        genText.textContent = gen;
+        uphText.textContent = mejor.fitness.toFixed(2);
+        bar.value = (gen / total) * 100;
+
+        // Actualizar gráfica cada 50 generaciones por rendimiento
+        if (gen % 50 === 0) {
+            evolutionChart.data.labels = Array.from({length: historial.length}, (_, i) => i + 1);
+            evolutionChart.data.datasets[0].data = historial;
+            evolutionChart.update();
+            console.log(`[Gen ${gen}] UPH: ${mejor.fitness.toFixed(2)} | Mutación: ${(tasaMutacion * 100).toFixed(0)}% | Fertilizantes usados: ${modsUsados}`);
+        }
+
+        farmMatrix = mejor.mapa;
         reconstruirGridDOM(farmMatrix);
         actualizarEstadisticas();
         renderVisuals();
     });
 
+    // Actualización final
+    evolutionChart.data.labels = Array.from({length: resultado.historialUPH.length}, (_, i) => i + 1);
+    evolutionChart.data.datasets[0].data = resultado.historialUPH;
+    evolutionChart.update();
+
+    if (resultado.motivoDetencion !== "Completo") {
+        msgCont.textContent = resultado.motivoDetencion;
+    }
+
     btn.disabled = false;
+    btnGa.disabled = false;
 });
 
 
