@@ -946,6 +946,20 @@ document.getElementById('btn-generar-ga').addEventListener('click', async () => 
 
     btn.disabled = false;
     btnGa.disabled = false;
+
+    if (resultado && resultado.mejorGlobal) {
+    const mapaFinal = resultado.mejorGlobal.mapa;
+    
+    // Convertimos la matriz a un formato limpio para el textarea
+    // Usamos JSON.stringify con espacio '2' para que sea legible (pretty print)
+    const mapaJSON = JSON.stringify(mapaFinal, null, 2);
+    
+    // Lo colocamos en el textarea
+    const textArea = document.getElementById("map-input");
+    if (textArea) {
+        textArea.value = mapaJSON;
+    }
+}
 });
 
 
