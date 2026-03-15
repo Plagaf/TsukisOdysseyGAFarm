@@ -242,16 +242,7 @@
           "uv": "rendimiento",
           "fertilizante": "rendimiento"
         }
-      }, {
-    "id": "00",
-    "nombre": "Espacio Vacío",
-    "tipo": "decorativo",
-    "dimensiones": [1, 1],
-    "rotable": false,
-    "stats": { "consumo": 0, "yield": 0 },
-    "costo": 0,
-    "imagen": "" 
-}
+      }
     ],
     "consumibles": [
       {
